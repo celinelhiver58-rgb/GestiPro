@@ -1,3 +1,149 @@
-import{useState}from"react";import{LayoutDashboard,ShoppingCart,Package,Users,Wallet,FileText,Plus,Bell,Search,Menu}from"lucide-react";
-const fmt=n=>new Intl.NumberFormat("fr-FR").format(n)+" FCFA";
-export default function App(){const[tab,T]=useState("Vue d’ensemble"),[sales,S]=useState([{id:"V-001",client:"Aminata Koné",amount:47500,date:"Aujourd’hui",status:"Payée"},{id:"V-002",client:"Koffi Yao",amount:28000,date:"Aujourd’hui",status:"Payée"},{id:"V-003",client:"Boutique Grâce",amount:86500,date:"Hier",status:"En attente"}]),[modal,M]=useState(false),[client,C]=useState(""),[amount,A]=useState("");const menu=[["Vue d’ensemble",LayoutDashboard],["Ventes",ShoppingCart],["Produits & stock",Package],["Clients",Users],["Dépenses",Wallet],["Factures",FileText]];function save(e){e.preventDefault();S([{id:"V-"+(sales.length+1),client,amount:+amount,date:"À l’instant",status:"Payée"},...sales]);M(false);C("");A("")}return <div className="layout"><aside><h2><b>G</b> Gesti<span>Pro</span></h2><small>GESTION COMMERCIALE</small><div className="shop">🏪　Ma Boutique<br/><small>Compte administrateur</small></div><p>MENU PRINCIPAL</p>{menu.map(([n,I])=><button className={tab===n?"active":""} onClick={()=>T(n)}><I size={18}/>{n}</button>)}<footer>Administrateur<br/><small>Compte gratuit</small></footer></aside><main><header><span>Espace de gestion　/　<strong>{tab}</strong></span><div><Search size={18}/><Bell size={18}/>　DA</div></header><section><div className="welcome"><div><small>VOTRE ACTIVITÉ EN UN COUP D’ŒIL</small><h1>Bonjour, bienvenue ! 👋</h1><p>Voici ce qui se passe dans votre boutique aujourd’hui.</p></div><button className="primary" onClick={()=>M(true)}><Plus size={17}/> Nouvelle vente</button></div>{tab==="Vue d’ensemble"||tab==="Ventes"? <><div className="cards"><article><small>Chiffre d’affaires</small><h2>{fmt(628000+sales.reduce((s,x)=>s+x.amount,0))}</h2><em>↗ +12,8% cette période</em></article><article><small>Dépenses</small><h2>{fmt(142500)}</h2><em>Suivi des dépenses</em></article><article><small>Bénéfice estimé</small><h2>{fmt(485500+sales.reduce((s,x)=>s+x.amount,0))}</h2><em>↗ Activité positive</em></article><article><small>Ventes enregistrées</small><h2>{sales.length+12}</h2><em>Transactions</em></article></div><div className="panel"><h3>Dernières ventes</h3><p>Les transactions récentes de votre boutique</p><div className="table"><div className="row heading"><span>N° VENTE</span><span>CLIENT</span><span>DATE</span><span>MONTANT</span><span>STATUT</span></div>{sales.map(s=><div className="row"><b>{s.id}</b><span>{s.client}</span><span>{s.date}</span><strong>{fmt(s.amount)}</strong><label>{s.status}</label></div>)}</div></div></>:<div className="panel empty"><h3>{tab}</h3><p>Cette rubrique sera développée dans la prochaine étape.</p><button onClick={()=>T("Vue d’ensemble")}>Retour au tableau de bord</button></div>}<p className="foot">© GestiPro · Simplement gérer. Mieux développer.</p></section></main>{modal&&<div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2><label>Nom du client<input required value={client} onChange={e=>C(e.target.value)}/></label><label>Montant en FCFA<input type="number" required min="1" value={amount} onChange={e=>A(e.target.value)}/></label><div className="actions"><button type="button" onClick={()=>M(false)}>Annuler</button><button className="primary">Enregistrer</button></div></form></div>}</div>}
+import { useEffect, useState } from 'react';
+import {
+  LayoutDashboard, ShoppingCart, Package, Users, Wallet, FileText,
+  Plus, Bell, Search, LogOut, Store, Eye, EyeOff, ArrowRight,
+  ShieldCheck, Mail, Phone, LockKeyhole, UserRound, LoaderCircle,
+} from 'lucide-react';
+import { supabase, supabaseConfigured } from './lib/supabase';
+import StoreSetup from './components/StoreSetup';
+import './store-setup.css';
+
+const fmt = (n) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
+const menu = [
+  ['Vue d’ensemble', LayoutDashboard], ['Ma boutique', Store],
+  ['Ventes', ShoppingCart], ['Produits & stock', Package],
+  ['Clients', Users], ['Dépenses', Wallet], ['Factures', FileText],
+];
+
+function Brand({ compact = false }) {
+  return <div className={`brand ${compact ? 'brand-compact' : ''}`}><b>G</b><span>Gesti<strong>Pro</strong></span></div>;
+}
+
+function AuthScreen() {
+  const [mode, setMode] = useState('signup');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('+225 ');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  const changeMode = (next) => {
+    setMode(next); setNotice(null); setPassword(''); setConfirm('');
+  };
+
+  async function submit(e) {
+    e.preventDefault(); setNotice(null);
+    if (!supabaseConfigured) {
+      setNotice({ type: 'error', text: 'La connexion à Supabase n’est pas configurée. Suivez le guide README_START_HERE.txt pour ajouter les clés du projet.' });
+      return;
+    }
+    if (mode === 'signup' && password !== confirm) {
+      setNotice({ type: 'error', text: 'Les deux mots de passe ne correspondent pas.' }); return;
+    }
+    if (password.length < 8) {
+      setNotice({ type: 'error', text: 'Le mot de passe doit contenir au moins 8 caractères.' }); return;
+    }
+    setBusy(true);
+    try {
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { full_name: fullName.trim(), phone: phone.trim() },
+          },
+        });
+        if (error) throw error;
+        if (data.session) {
+          setNotice({ type: 'success', text: 'Compte créé ! Vous êtes connecté.' });
+        } else {
+          setNotice({ type: 'success', text: 'Compte créé. Consultez votre e-mail pour confirmer votre adresse, puis revenez vous connecter.' });
+          setMode('login');
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(), password,
+        });
+        if (error) throw error;
+      }
+    } catch (err) {
+      const messages = {
+        'Invalid login credentials': 'E-mail ou mot de passe incorrect.',
+        'Email not confirmed': 'Confirmez votre adresse e-mail avant de vous connecter.',
+        'User already registered': 'Cette adresse e-mail possède déjà un compte. Connectez-vous.',
+      };
+      setNotice({ type: 'error', text: messages[err.message] || err.message || 'Une erreur est survenue. Réessayez.' });
+    } finally { setBusy(false); }
+  }
+
+  return <div className="auth-page">
+    <div className="auth-left">
+      <Brand />
+      <div className="auth-pitch">
+        <span className="eyebrow">VOTRE COMMERCE, EN MIEUX</span>
+        <h1>Votre boutique mérite<br/><em>de grandir.</em></h1>
+        <p>Gérez votre activité et préparez votre boutique en ligne, simplement depuis votre téléphone.</p>
+        <div className="pitch-points"><span><ShieldCheck size={18}/> Un espace sécurisé</span><span><Store size={18}/> Votre boutique à vous</span></div>
+      </div>
+      <div className="auth-bottom">© GestiPro · Simplement gérer. Mieux développer.</div>
+    </div>
+    <div className="auth-right">
+      <div className="auth-card">
+        <div className="mobile-brand"><Brand/></div>
+        <div className="auth-tabs"><button className={mode === 'signup' ? 'selected' : ''} onClick={() => changeMode('signup')}>Créer un compte</button><button className={mode === 'login' ? 'selected' : ''} onClick={() => changeMode('login')}>Connexion</button></div>
+        <h2>{mode === 'signup' ? 'Bienvenue chez GestiPro' : 'Heureux de vous revoir'}</h2>
+        <p className="auth-subtitle">{mode === 'signup' ? 'Créez votre compte marchand en quelques instants.' : 'Connectez-vous à votre espace marchand.'}</p>
+        {!supabaseConfigured && <div className="notice error"><strong>Configuration nécessaire</strong><br/>Le formulaire sera activé après la connexion à votre projet Supabase et l’ajout des variables d’environnement.</div>}
+        <form onSubmit={submit} className="auth-form">
+          {mode === 'signup' && <>
+            <label>Nom complet<div className="input-wrap"><UserRound size={17}/><input autoComplete="name" required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Ex. : Aminata Koné"/></div></label>
+            <label>Téléphone<div className="input-wrap"><Phone size={17}/><input autoComplete="tel" type="tel" required value={phone} onChange={e => setPhone(e.target.value)} placeholder="+225 07 00 00 00 00"/></div><small>Indicatif Côte d’Ivoire : +225</small></label>
+          </>}
+          <label>Adresse e-mail<div className="input-wrap"><Mail size={17}/><input autoComplete="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="vous@exemple.com"/></div></label>
+          <label>Mot de passe<div className="input-wrap"><LockKeyhole size={17}/><input autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="8 caractères minimum"/><button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)} aria-label="Afficher ou masquer le mot de passe">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
+          {mode === 'signup' && <label>Confirmer le mot de passe<div className="input-wrap"><LockKeyhole size={17}/><input autoComplete="new-password" type={showPassword ? 'text' : 'password'} required minLength={8} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Retapez le mot de passe"/></div></label>}
+          {notice && <div className={`notice ${notice.type}`}>{notice.text}</div>}
+          <button className="auth-submit" disabled={busy || !supabaseConfigured}>{busy ? <><LoaderCircle className="spin" size={18}/> Traitement…</> : <>{mode === 'signup' ? 'Créer mon compte' : 'Me connecter'} <ArrowRight size={18}/></>}</button>
+        </form>
+        <p className="auth-switch">{mode === 'signup' ? 'Vous avez déjà un compte ?' : 'Vous n’avez pas encore de compte ?'} <button onClick={() => changeMode(mode === 'signup' ? 'login' : 'signup')}>{mode === 'signup' ? 'Se connecter' : 'Créer un compte'}</button></p>
+        <div className="auth-legal">En continuant, vous acceptez les conditions d’utilisation de GestiPro.</div>
+      </div>
+    </div>
+  </div>;
+}
+
+function Dashboard({ user, onLogout }) {
+  const [tab, setTab] = useState('Vue d’ensemble');
+  const [storeInfo, setStoreInfo] = useState(null);
+  const [sales, setSales] = useState([
+    { id: 'V-001', client: 'Aminata Koné', amount: 47500, date: 'Aujourd’hui', status: 'Payée' },
+    { id: 'V-002', client: 'Koffi Yao', amount: 28000, date: 'Aujourd’hui', status: 'Payée' },
+    { id: 'V-003', client: 'Boutique Grâce', amount: 86500, date: 'Hier', status: 'En attente' },
+  ]);
+  const [modal, setModal] = useState(false); const [client, setClient] = useState(''); const [amount, setAmount] = useState('');
+  const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Marchand';
+  function save(e) { e.preventDefault(); setSales([{ id: `V-${String(sales.length + 1).padStart(3, '0')}`, client, amount: +amount, date: 'À l’instant', status: 'Payée' }, ...sales]); setModal(false); setClient(''); setAmount(''); }
+  return <div className="layout"><aside><Brand/><small className="aside-tag">GESTION COMMERCIALE</small><div className="shop"><Store size={16}/>　{storeInfo?.name || 'Ma boutique'}<br/><small>{storeInfo?.category || 'Votre espace marchand'}</small></div><p>MENU PRINCIPAL</p>{menu.map(([n, Icon]) => <button key={n} className={tab === n ? 'active' : ''} onClick={() => setTab(n)}><Icon size={18}/>{n}</button>)}<div className="aside-account"><div className="avatar">{name.charAt(0).toUpperCase()}</div><div className="account-info"><b>{name}</b><small>Compte marchand</small></div><button className="logout-icon" onClick={onLogout} title="Déconnexion"><LogOut size={17}/></button></div></aside>
+    <main><header><span>Espace marchand　/　<strong>{tab}</strong></span><div><Search size={18}/><Bell size={18}/><span className="header-avatar">{name.charAt(0).toUpperCase()}</span></div></header><section><div className="welcome"><div><small>VOTRE ACTIVITÉ EN UN COUP D’ŒIL</small><h1>Bonjour, {name.split(' ')[0]} ! 👋</h1><p>Voici ce qui se passe dans votre espace aujourd’hui.</p></div><button className="primary" onClick={() => setModal(true)}><Plus size={17}/> Nouvelle vente</button></div>
+      {tab === 'Ma boutique' ? <StoreSetup onComplete={setStoreInfo} onBack={() => setTab('Vue d’ensemble')}/> : tab === 'Vue d’ensemble' || tab === 'Ventes' ? <><div className="demo-banner">Données de démonstration · Vos ventes seront enregistrées dans votre espace lorsque la base de données sera ajoutée.</div><div className="cards"><article><small>Chiffre d’affaires</small><h2>{fmt(628000 + sales.reduce((s, x) => s + x.amount, 0))}</h2><em>↗ Aperçu de l’activité</em></article><article><small>Dépenses</small><h2>{fmt(142500)}</h2><em>Suivi des dépenses</em></article><article><small>Bénéfice estimé</small><h2>{fmt(485500 + sales.reduce((s, x) => s + x.amount, 0))}</h2><em>Activité positive</em></article><article><small>Ventes enregistrées</small><h2>{sales.length + 12}</h2><em>Transactions</em></article></div><div className="panel"><h3>Dernières ventes</h3><p>Les transactions récentes de votre boutique</p><div className="table"><div className="row heading"><span>N° VENTE</span><span>CLIENT</span><span>DATE</span><span>MONTANT</span><span>STATUT</span></div>{sales.map(s => <div className="row" key={s.id}><b>{s.id}</b><span>{s.client}</span><span>{s.date}</span><strong>{fmt(s.amount)}</strong><label>{s.status}</label></div>)}</div></div></> : <div className="panel empty"><h3>{tab}</h3><p>Cette rubrique sera développée dans les prochaines étapes.</p><button onClick={() => setTab('Vue d’ensemble')}>Retour au tableau de bord</button></div>}
+      <p className="foot">© GestiPro · Simplement gérer. Mieux développer.</p></section></main>
+    {modal && <div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2><label>Nom du client<input required value={client} onChange={e => setClient(e.target.value)}/></label><label>Montant en FCFA<input type="number" required min="1" value={amount} onChange={e => setAmount(e.target.value)}/></label><div className="actions"><button type="button" onClick={() => setModal(false)}>Annuler</button><button className="primary">Enregistrer</button></div></form></div>}
+  </div>;
+}
+
+export default function App() {
+  const [session, setSession] = useState(null); const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!supabaseConfigured) { setLoading(false); return; }
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, currentSession) => setSession(currentSession));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+  async function logout() { await supabase?.auth.signOut(); setSession(null); }
+  if (loading) return <div className="loading-screen"><Brand/><p>Préparation de votre espace…</p></div>;
+  return session?.user ? <Dashboard user={session.user} onLogout={logout}/> : <AuthScreen/>;
+}

@@ -1,0 +1,43 @@
+/* GestiPro — création de boutique : styles isolés */
+.store-setup-page{min-height:calc(100vh - 68px);padding:26px clamp(14px,3vw,36px);background:#f5f8fa;color:#203342}
+.store-setup-top{display:flex;align-items:center;gap:18px;max-width:1180px;margin:0 auto 28px}
+.store-setup-back{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:#637783;font-size:12px;font-weight:600;padding:8px 0}
+.store-setup-progress{height:5px;background:#dfe9e9;border-radius:10px;flex:1;overflow:hidden}
+.store-setup-progress span{display:block;width:100%;height:100%;background:#0b8a7d;border-radius:10px}
+.store-setup-step{font-size:10px;letter-spacing:.8px;color:#8a9aa5;font-weight:700;white-space:nowrap}
+.store-setup-layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.store-setup-intro{background:linear-gradient(145deg,#073e3b,#087d73 68%,#0d9a89);color:white;border-radius:18px;padding:clamp(24px,4vw,42px);min-height:480px}
+.store-setup-brand-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:#ffffff20;margin-bottom:34px}
+.store-setup-kicker{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#b8e8dc}
+.store-setup-intro h1{font-size:clamp(30px,4vw,45px);line-height:1.12;margin:15px 0}
+.store-setup-intro h1 em{font-style:normal;color:#b7f0df}
+.store-setup-intro>p{font-size:13px;line-height:1.8;color:#d6eee8;max-width:330px}
+.store-setup-benefit{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:12px;color:#e4f6f1}
+.store-setup-benefit svg{color:#b7f0df;flex-shrink:0}
+.store-setup-form{background:white;border:1px solid #e5edf0;border-radius:16px;padding:clamp(20px,3vw,34px);box-shadow:0 8px 28px #20334208}
+.store-setup-form-heading{margin-bottom:24px}
+.store-setup-form-heading h2{font-size:21px;margin:0 0 8px}
+.store-setup-form-heading p{font-size:12px;color:#91a0aa;margin:0}
+.store-setup-field{display:block;margin:17px 0;color:#425765;font-size:12px;font-weight:700}
+.store-setup-field>span{display:flex;align-items:center;gap:8px}
+.store-setup-field>span svg{color:#0b8a7d}
+.store-setup-field input,.store-setup-field select,.store-setup-field textarea{display:block;width:100%;margin-top:9px;border:1px solid #dce6ea;border-radius:9px;background:#fff;padding:13px 14px;color:#203342;font:inherit;font-size:13px;outline:none}
+.store-setup-field input,.store-setup-field select{height:47px}
+.store-setup-field textarea{resize:vertical;min-height:100px;line-height:1.6}
+.store-setup-field input:focus,.store-setup-field select:focus,.store-setup-field textarea:focus{border-color:#0b9485;box-shadow:0 0 0 3px #0b948512}
+.store-setup-field input::placeholder,.store-setup-field textarea::placeholder{color:#aab7bf}
+.store-setup-field small{display:block;text-align:right;color:#96a5af;font-size:10px;font-weight:400;margin-top:5px}
+.store-setup-error{padding:11px 13px;border-radius:8px;background:#fff0ed;color:#a74330;font-size:12px}
+.store-setup-form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #edf1f3;padding-top:20px;margin-top:20px}
+.store-setup-form-footer>span{font-size:10px;line-height:1.5;color:#95a3ad;max-width:180px}
+.store-setup-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:9px;background:#087d73;color:white;padding:13px 17px;font-size:12px;font-weight:700;white-space:nowrap}
+.store-setup-primary:hover{background:#066d64}
+.store-setup-success{max-width:560px;margin:7vh auto;background:white;border:1px solid #e5edf0;border-radius:18px;padding:clamp(24px,5vw,48px);text-align:center}
+.store-setup-success-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#e5f6ef;color:#087d73;margin:0 auto 20px}
+.store-setup-success h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:12px 0}
+.store-setup-success>p{font-size:13px;line-height:1.7;color:#82939f}
+.store-setup-summary{display:flex;flex-direction:column;gap:7px;text-align:left;background:#f5f8fa;border-radius:10px;padding:16px;margin:22px 0}
+.store-setup-summary b{font-size:15px}
+.store-setup-summary span{font-size:12px;color:#748692}
+.store-setup-note{font-size:11px!important;color:#9a7a35!important;background:#fff8e8;border-radius:8px;padding:11px}
+@media(max-width:780px){.store-setup-layout{grid-template-columns:1fr}.store-setup-intro{min-height:0;padding:24px}.store-setup-brand-icon{margin-bottom:20px}.store-setup-intro h1{font-size:31px}.store-setup-intro>p{margin-bottom:10px}.store-setup-benefit{margin-top:12px}.store-setup-form-footer{align-items:stretch;flex-direction:column}.store-setup-form-footer>span{max-width:none}.store-setup-primary{width:100%}}
