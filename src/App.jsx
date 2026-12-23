@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from './lib/supabase';
 import StoreSetup from './components/StoreSetup';
+import Products from './components/Products';
 import './store-setup.css';
 
 const fmt = (n) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
@@ -146,19 +147,82 @@ function Dashboard({ user, onLogout }) {
       active = false;
     };
   }, [user?.id]);
-  const [sales, setSales] = useState([
-    { id: 'V-001', client: 'Aminata Koné', amount: 47500, date: 'Aujourd’hui', status: 'Payée' },
-    { id: 'V-002', client: 'Koffi Yao', amount: 28000, date: 'Aujourd’hui', status: 'Payée' },
-    { id: 'V-003', client: 'Boutique Grâce', amount: 86500, date: 'Hier', status: 'En attente' },
-  ]);
+  const [sales, setSales] = useState([]);
+  const [salesError, setSalesError] = useState('');
+  const [salesLoading, setSalesLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadSales() {
+      if (!supabase || !user?.id) {
+        if (active) setSalesLoading(false);
+        return;
+      }
+      const { data, error } = await supabase.from('sales')
+        .select('*').eq('owner_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error(error);
+        if (active) setSalesError(error.message || 'Impossible de charger les ventes.');
+      } else if (active) {
+        setSales(data.map(row => ({
+          id: row.sale_number,
+          client: row.client_name,
+          amount: Number(row.amount),
+          date: new Date(row.created_at).toLocaleString('fr-FR'),
+          status: row.status,
+        })));
+      }
+      if (active) setSalesLoading(false);
+    }
+    loadSales();
+    return () => { active = false; };
+  }, [user?.id]);
   const [modal, setModal] = useState(false); const [client, setClient] = useState(''); const [amount, setAmount] = useState('');
   const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Marchand';
-  function save(e) { e.preventDefault(); setSales([{ id: `V-${String(sales.length + 1).padStart(3, '0')}`, client, amount: +amount, date: 'À l’instant', status: 'Payée' }, ...sales]); setModal(false); setClient(''); setAmount(''); }
+  async function save(e) {
+    e.preventDefault();
+    setSalesError('');
+    const numericAmount = Number(amount);
+
+    if (!client.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setSalesError('Vérifiez le nom du client et le montant.');
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.from('sales').insert({
+        owner_id: user.id,
+        sale_number: 'V-' + Date.now(),
+        client_name: client.trim(),
+        amount: numericAmount,
+        status: 'Payée',
+      }).select().single();
+
+      if (error) throw error;
+
+      setSales(current => [{
+        id: data.sale_number,
+        client: data.client_name,
+        amount: Number(data.amount),
+        date: new Date(data.created_at).toLocaleString('fr-FR'),
+        status: data.status,
+      }, ...current]);
+
+      setModal(false);
+      setClient('');
+      setAmount('');
+    } catch (err) {
+      console.error(err);
+      setSalesError(err.message || 'Impossible d’enregistrer la vente.');
+    }
+  }
   return <div className="layout"><aside><Brand/><small className="aside-tag">GESTION COMMERCIALE</small><div className="shop"><Store size={16}/>　{storeInfo?.name || 'Ma boutique'}<br/><small>{storeInfo?.category || 'Votre espace marchand'}</small></div><p>MENU PRINCIPAL</p>{menu.map(([n, Icon]) => <button key={n} className={tab === n ? 'active' : ''} onClick={() => setTab(n)}><Icon size={18}/>{n}</button>)}<div className="aside-account"><div className="avatar">{name.charAt(0).toUpperCase()}</div><div className="account-info"><b>{name}</b><small>Compte marchand</small></div><button className="logout-icon" onClick={onLogout} title="Déconnexion"><LogOut size={17}/></button></div></aside>
     <main><header><span>Espace marchand　/　<strong>{tab}</strong></span><div><Search size={18}/><Bell size={18}/><span className="header-avatar">{name.charAt(0).toUpperCase()}</span></div></header><section><div className="welcome"><div><small>VOTRE ACTIVITÉ EN UN COUP D’ŒIL</small><h1>Bonjour, {name.split(' ')[0]} ! 👋</h1><p>Voici ce qui se passe dans votre espace aujourd’hui.</p></div><button className="primary" onClick={() => setModal(true)}><Plus size={17}/> Nouvelle vente</button></div>
-      {tab === 'Ma boutique' ? <StoreSetup initialStore={storeInfo} onComplete={setStoreInfo} onBack={() => setTab('Vue d’ensemble')}/> : tab === 'Vue d’ensemble' || tab === 'Ventes' ? <><div className="demo-banner">Données de démonstration · Vos ventes seront enregistrées dans votre espace lorsque la base de données sera ajoutée.</div><div className="cards"><article><small>Chiffre d’affaires</small><h2>{fmt(628000 + sales.reduce((s, x) => s + x.amount, 0))}</h2><em>↗ Aperçu de l’activité</em></article><article><small>Dépenses</small><h2>{fmt(142500)}</h2><em>Suivi des dépenses</em></article><article><small>Bénéfice estimé</small><h2>{fmt(485500 + sales.reduce((s, x) => s + x.amount, 0))}</h2><em>Activité positive</em></article><article><small>Ventes enregistrées</small><h2>{sales.length + 12}</h2><em>Transactions</em></article></div><div className="panel"><h3>Dernières ventes</h3><p>Les transactions récentes de votre boutique</p><div className="table"><div className="row heading"><span>N° VENTE</span><span>CLIENT</span><span>DATE</span><span>MONTANT</span><span>STATUT</span></div>{sales.map(s => <div className="row" key={s.id}><b>{s.id}</b><span>{s.client}</span><span>{s.date}</span><strong>{fmt(s.amount)}</strong><label>{s.status}</label></div>)}</div></div></> : <div className="panel empty"><h3>{tab}</h3><p>Cette rubrique sera développée dans les prochaines étapes.</p><button onClick={() => setTab('Vue d’ensemble')}>Retour au tableau de bord</button></div>}
+      {tab === 'Ma boutique' ? <StoreSetup initialStore={storeInfo} onComplete={setStoreInfo} onBack={() => setTab('Vue d’ensemble')}/> : tab === 'Produits & stock' ? <Products user={user}/> : tab === 'Vue d’ensemble' || tab === 'Ventes' ? <><div className="demo-banner">Vos ventes sont enregistrées dans votre espace GestiPro.</div><div className="cards"><article><small>Chiffre d’affaires</small><h2>{fmt(sales.reduce((s, x) => s + x.amount, 0))}</h2><em>↗ Aperçu de l’activité</em></article><article><small>Dépenses</small><h2>{fmt(0)}</h2><em>À compléter</em></article><article><small>Bénéfice estimé</small><h2>{fmt(sales.reduce((s, x) => s + x.amount, 0))}</h2><em>Activité positive</em></article><article><small>Ventes enregistrées</small><h2>{sales.length}</h2><em>Transactions</em></article></div><div className="panel"><h3>Dernières ventes</h3><p>Les transactions récentes de votre boutique</p>{salesLoading && <p>Chargement des ventes…</p>}{salesError && <p role="alert">{salesError}</p>}{!salesLoading && sales.length === 0 && <p>Aucune vente enregistrée pour le moment.</p>}<div className="table"><div className="row heading"><span>N° VENTE</span><span>CLIENT</span><span>DATE</span><span>MONTANT</span><span>STATUT</span></div>{sales.map(s => <div className="row" key={s.id}><b>{s.id}</b><span>{s.client}</span><span>{s.date}</span><strong>{fmt(s.amount)}</strong><label>{s.status}</label></div>)}</div></div></> : <div className="panel empty"><h3>{tab}</h3><p>Cette rubrique sera développée dans les prochaines étapes.</p><button onClick={() => setTab('Vue d’ensemble')}>Retour au tableau de bord</button></div>}
       <p className="foot">© GestiPro · Simplement gérer. Mieux développer.</p></section></main>
-    {modal && <div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2><label>Nom du client<input required value={client} onChange={e => setClient(e.target.value)}/></label><label>Montant en FCFA<input type="number" required min="1" value={amount} onChange={e => setAmount(e.target.value)}/></label><div className="actions"><button type="button" onClick={() => setModal(false)}>Annuler</button><button className="primary">Enregistrer</button></div></form></div>}
+    {modal && <div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2>{salesError && <p role="alert">{salesError}</p>}<label>Nom du client<input required value={client} onChange={e => setClient(e.target.value)}/></label><label>Montant en FCFA<input type="number" required min="1" value={amount} onChange={e => setAmount(e.target.value)}/></label><div className="actions"><button type="button" onClick={() => setModal(false)}>Annuler</button><button className="primary">Enregistrer</button></div></form></div>}
   </div>;
 }
 

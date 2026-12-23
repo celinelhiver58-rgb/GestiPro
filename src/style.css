@@ -33,3 +33,198 @@
     justify-content:flex-start;
   }
 }
+
+/* Correction du formulaire de vente sur mobile */
+.shade {
+  overflow-y: auto;
+  align-items: center;
+}
+
+.shade form {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 25px;
+}
+
+.shade form h2 {
+  margin: 0 0 20px;
+}
+
+.shade input {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  min-height: 48px;
+  flex: 1;
+  justify-content: center;
+}
+
+.actions .primary {
+  display: flex;
+  background: #087d73;
+  color: white;
+  border: 0;
+}
+
+@media (max-width: 650px) {
+  .shade {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .shade form {
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+/* Amélioration du formulaire de vente sur mobile */
+.shade {
+  z-index: 1000;
+}
+
+.shade form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+.shade form h2 {
+  margin-top: 0;
+}
+
+.shade label {
+  flex-shrink: 0;
+}
+
+.shade input {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.actions button {
+  min-height: 50px;
+  flex: 1;
+  justify-content: center;
+}
+
+.actions .primary {
+  display: flex;
+  background: #087d73;
+  color: white;
+  border: 0;
+}
+
+@media (max-width: 650px) {
+  .shade {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .shade form {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+/* Amélioration du formulaire de vente sur mobile */
+.shade {
+  z-index: 1000;
+}
+
+.shade form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+.shade form h2 {
+  margin-top: 0;
+}
+
+.shade label {
+  flex-shrink: 0;
+}
+
+.shade input {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.actions button {
+  min-height: 50px;
+  flex: 1;
+  justify-content: center;
+}
+
+.actions .primary {
+  display: flex;
+  background: #087d73;
+  color: white;
+  border: 0;
+}
+
+@media (max-width: 650px) {
+  .shade {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .shade form {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    width: 100%;
+    min-height: 50px;
+  }
+
+
+}
