@@ -228,3 +228,268 @@
 
 
 }
+
+/* GestiPro - Design professionnel Produits & Stock */
+.products-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.products-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.products-heading h2 {
+  margin: 0 0 8px;
+}
+
+.products-heading p {
+  margin: 0;
+  color: #8293a3;
+}
+
+.products-heading > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+.products-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.products-stats article {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e4ebef;
+  border-radius: 16px;
+}
+
+.products-stats article strong {
+  grid-column: 2;
+  font-size: 25px;
+  color: #087d73;
+}
+
+.products-stats article small {
+  color: #687d8d;
+}
+
+.products-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.products-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  background: white;
+  border: 1px solid #dce5eb;
+  border-radius: 12px;
+}
+
+.products-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  font-size: 16px;
+}
+
+.products-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.product-card {
+  min-width: 0;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e3eaef;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(30, 50, 65, 0.04);
+}
+
+.product-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.product-card-top h3 {
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.product-card-top small {
+  color: #7c8e9d;
+}
+
+.stock-badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  color: #087d73;
+  background: #e5f5f1;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stock-badge.low {
+  color: #a45a12;
+  background: #fff1dc;
+}
+
+.product-details {
+  display: grid;
+  gap: 11px;
+  padding: 15px 0;
+  border-top: 1px solid #edf1f4;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.product-details span {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  color: #647889;
+  font-size: 14px;
+}
+
+.product-details b {
+  color: #243746;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.product-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.product-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  min-height: 44px;
+  padding: 9px;
+  border: 1px solid #dce5eb;
+  border-radius: 10px;
+  background: white;
+  font-size: 14px;
+}
+
+.product-actions .delete-product {
+  color: #b33d3d;
+  border-color: #f0dada;
+}
+
+.products-empty {
+  text-align: center;
+  padding: 35px 15px;
+  color: #788b9a;
+}
+
+.products-error {
+  padding: 12px;
+  color: #a52d2d;
+  background: #fff0f0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.product-form {
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border-radius: 20px;
+}
+
+.product-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.product-form-heading h2 {
+  margin: 0;
+}
+
+.product-form label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.product-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .products-heading {
+    align-items: stretch;
+  }
+
+  .products-heading > button {
+    width: 100%;
+  }
+
+  .products-stats {
+    gap: 9px;
+  }
+
+  .products-stats article {
+    padding: 12px;
+    gap: 7px;
+  }
+
+  .products-stats article small {
+    font-size: 12px;
+  }
+
+  .products-list {
+    grid-template-columns: 1fr;
+  }
+
+  .product-card {
+    padding: 16px;
+  }
+
+  .product-actions button {
+    font-size: 13px;
+  }
+
+  .product-form {
+    padding: 20px 16px;
+  }
+}
