@@ -1,3 +1,4 @@
+import { jsPDF } from 'jspdf';
 import { useEffect, useState } from 'react';
 import {
   Plus, Search, FileText, X, Eye, Trash2,
@@ -10,7 +11,7 @@ const money = value =>
 
 const today = new Date().toISOString().slice(0, 10);
 
-export default function Invoices({ user }) {
+export default function Invoices({ user, store }) {
   const [invoices, setInvoices] = useState([]);
   const [clients, setClients] = useState([]);
   const [products, setProducts] = useState([]);
@@ -253,35 +254,144 @@ export default function Invoices({ user }) {
 
   function downloadInvoice(invoice) {
     const client = clients.find(c => c.id === invoice.client_id);
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 14;
+    const right = pageWidth - margin;
+    let y = 20;
 
-    const lines = [
-      'GESTIPRO - FACTURE',
-      '',
-      `Facture : ${invoice.invoice_number}`,
-      `Client : ${client?.full_name || 'Client'}`,
-      `Date : ${invoice.issue_date}`,
-      '',
-      'Articles :',
-      ...(invoice.items || []).map(item =>
-        `${item.description} - ${item.quantity} x ${money(item.unit_price)} = ${money(item.line_total)}`
-      ),
-      '',
-      `TOTAL : ${money(invoice.total)}`,
-      invoice.notes ? `Notes : ${invoice.notes}` : ''
-    ];
+    const pdfAmount = value =>
+      Math.round(Number(value || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-    const blob = new Blob([lines.join('\n')], {
-      type: 'text/plain;charset=utf-8'
+    function drawTableHeader() {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.text('DÉSIGNATION', margin, y);
+      doc.text('QTÉ', 108, y, { align: 'center' });
+      doc.text('PRIX UNIT. (FCFA)', 158, y, { align: 'right' });
+      doc.text('TOTAL (FCFA)', right, y, { align: 'right' });
+      y += 3;
+      doc.line(margin, y, right, y);
+      y += 8;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.text(store?.name || 'GESTIPRO', margin, y);
+    y += 9;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+
+    if (store?.category) {
+      doc.text(String(store.category), margin, y);
+      y += 6;
+    }
+    if (store?.phone) {
+      doc.text('Téléphone : ' + store.phone, margin, y);
+      y += 6;
+    }
+    if (store?.city) {
+      doc.text('Ville : ' + store.city, margin, y);
+      y += 6;
+    }
+
+    y += 8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text('FACTURE', margin, y);
+
+    y += 10;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Numéro : ' + invoice.invoice_number, margin, y);
+    y += 6;
+    doc.text('Date : ' + invoice.issue_date, margin, y);
+
+    y += 8;
+    doc.setFont('helvetica', 'bold');
+    doc.text('CLIENT', margin, y);
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.text(String(client?.full_name || 'Client'), margin, y);
+    y += 6;
+
+    if (client?.phone) {
+      doc.text('Téléphone : ' + client.phone, margin, y);
+      y += 6;
+    }
+    if (client?.email) {
+      doc.text('Email : ' + client.email, margin, y);
+      y += 6;
+    }
+
+    y += 8;
+    drawTableHeader();
+
+    for (const item of invoice.items || []) {
+      const description = doc.splitTextToSize(
+        String(item.description || ''),
+        82
+      );
+      const rowHeight = Math.max(7, description.length * 5);
+
+      if (y + rowHeight > pageHeight - 35) {
+        doc.addPage();
+        y = 20;
+        drawTableHeader();
+      }
+
+      doc.text(description, margin, y);
+      doc.text(String(item.quantity), 108, y, { align: 'center' });
+      doc.text(pdfAmount(item.unit_price), 158, y, { align: 'right' });
+      doc.text(pdfAmount(item.line_total), right, y, { align: 'right' });
+      y += rowHeight + 3;
+    }
+
+    y += 5;
+    if (y > pageHeight - 35) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.line(margin, y, right, y);
+    y += 10;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('TOTAL : ' + pdfAmount(invoice.total) + ' FCFA', right, y, {
+      align: 'right'
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${invoice.invoice_number}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
+    if (invoice.notes) {
+      y += 14;
+      if (y > pageHeight - 25) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFontSize(10);
+      doc.text('Notes :', margin, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      const notes = doc.splitTextToSize(
+        String(invoice.notes),
+        pageWidth - 2 * margin
+      );
 
+      for (const line of notes) {
+        if (y > pageHeight - 18) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, margin, y);
+        y += 5;
+      }
+    }
+
+    doc.save(invoice.invoice_number + '.pdf');
+  }
   return (
     <div className="invoices-page">
       <div className="invoices-heading">

@@ -1043,3 +1043,257 @@
   }
 }
 
+
+/* GestiPro - Design des factures */
+.invoices-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.invoices-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.invoices-heading h2 {
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
+.invoices-heading p {
+  color: #8293a0;
+  line-height: 1.5;
+}
+
+.invoices-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.invoices-stats article {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e5edf0;
+  border-radius: 12px;
+}
+
+.invoices-stats article svg {
+  color: #087d73;
+}
+
+.invoices-stats article span {
+  color: #8293a0;
+  font-size: 12px;
+}
+
+.invoices-stats article strong {
+  width: 100%;
+  font-size: 20px;
+}
+
+.invoices-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid #dce5ea;
+  border-radius: 9px;
+  padding: 0 12px;
+  margin-bottom: 18px;
+}
+
+.invoices-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 13px 0;
+}
+
+.invoice-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: white;
+  border: 1px solid #e5edf0;
+  border-radius: 12px;
+}
+
+.invoice-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.invoice-card p,
+.invoice-card small {
+  color: #8293a0;
+}
+
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invoice-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #dce5ea;
+  border-radius: 7px;
+  background: white;
+}
+
+.invoice-form {
+  width: min(100%, 620px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 15px 50px #122b3b22;
+}
+
+.invoice-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.invoice-form-heading h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.invoice-form-heading button {
+  flex-shrink: 0;
+  border: 1px solid #dce5ea;
+  background: white;
+  border-radius: 8px;
+  padding: 9px;
+}
+
+.invoice-form label {
+  display: block;
+  margin: 16px 0;
+  color: #435663;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invoice-form input,
+.invoice-form select,
+.invoice-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid #dce5ea;
+  border-radius: 8px;
+  background: white;
+  color: #203342;
+  font: inherit;
+}
+
+.invoice-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.invoice-item-form {
+  padding: 14px;
+  margin: 14px 0;
+  border: 1px solid #e5edf0;
+  border-radius: 10px;
+  background: #f8fafb;
+}
+
+.invoice-item-form p {
+  font-weight: 700;
+}
+
+.invoice-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e8eef1;
+  line-height: 1.5;
+}
+
+.invoice-detail-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.invoice-detail-item strong {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.invoice-form > .primary {
+  margin-top: 18px;
+}
+
+@media (max-width: 650px) {
+  .invoices-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .invoices-heading h2 {
+    font-size: 21px;
+  }
+
+  .invoices-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .invoice-actions {
+    width: 100%;
+  }
+
+  .invoice-form {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+    border-radius: 13px;
+  }
+
+  .invoice-form h2 {
+    font-size: 20px;
+  }
+
+  .invoice-form .actions {
+    flex-wrap: wrap;
+  }
+
+  .invoice-form .actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
