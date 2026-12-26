@@ -338,6 +338,9 @@ export default function Clients({ user }) {
 
                     {clientDebts.map(debt => {
                       const rest = remaining(debt);
+                      const debtPayments = payments.filter(
+                        payment => payment.debt_id === debt.id
+                      );
 
                       return (
                         <div className="client-debt" key={debt.id}>
@@ -347,6 +350,22 @@ export default function Clients({ user }) {
                               Dette initiale : {money(debt.amount_due)}
                             </small>
                             <small>Reste : {money(rest)}</small>
+
+                            {debtPayments.length > 0 && (
+                              <div className="debt-payment-history">
+                                <b>Paiements enregistrés</b>
+                                {debtPayments.map(payment => (
+                                  <small key={payment.id}>
+                                    {money(payment.amount)}
+                                    {' — '}
+                                    {payment.paid_at
+                                      ? new Date(payment.paid_at).toLocaleDateString('fr-FR')
+                                      : 'Date non disponible'}
+                                    {payment.note ? ` — ${payment.note}` : ''}
+                                  </small>
+                                ))}
+                              </div>
+                            )}
                           </div>
 
                           {rest > 0 ? (
