@@ -22,6 +22,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [invoiceColor, setInvoiceColor] = useState(initialStore?.invoice_color || '#0B8F55');
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(initialStore?.logo_url || '');
 
@@ -120,6 +121,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
         city: form.city.trim(),
         description: form.description.trim(),
         logo_url: logoUrl,
+        invoice_color: invoiceColor,
         updated_at: new Date().toISOString(),
       };
 
@@ -260,6 +262,21 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
               placeholder="Ex. : Abidjan"
             />
           </label>
+
+          <div className="store-setup-field">
+            <span>Couleur des factures</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <input
+                type="color"
+                value={invoiceColor}
+                onChange={e => setInvoiceColor(e.target.value)}
+                aria-label="Choisir la couleur des factures"
+                style={{ width: '64px', height: '44px', padding: '4px', cursor: 'pointer' }}
+              />
+              <span>{invoiceColor.toUpperCase()}</span>
+            </div>
+            <small>Cette couleur sera utilisée sur vos factures PDF.</small>
+          </div>
 
           <div className="store-setup-field">
             <span>Logo de la boutique</span>

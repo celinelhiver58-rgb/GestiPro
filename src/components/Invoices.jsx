@@ -260,6 +260,14 @@ export default function Invoices({ user, store }) {
     const margin = 14;
     const right = pageWidth - margin;
     let y = 20;
+    const invoiceHex = /^#[0-9A-Fa-f]{6}$/.test(store?.invoice_color || '')
+      ? store.invoice_color
+      : '#0B8F55';
+    const invoiceRgb = [
+      parseInt(invoiceHex.slice(1, 3), 16),
+      parseInt(invoiceHex.slice(3, 5), 16),
+      parseInt(invoiceHex.slice(5, 7), 16)
+    ];
 
     if (store?.logo_url) {
       try {
@@ -296,6 +304,8 @@ export default function Invoices({ user, store }) {
     function drawTableHeader() {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
+      doc.setTextColor(...invoiceRgb);
+      doc.setDrawColor(...invoiceRgb);
       doc.text('DÉSIGNATION', margin, y);
       doc.text('QTÉ', 108, y, { align: 'center' });
       doc.text('PRIX UNIT. (FCFA)', 158, y, { align: 'right' });
@@ -303,13 +313,17 @@ export default function Invoices({ user, store }) {
       y += 3;
       doc.line(margin, y, right, y);
       y += 8;
+      doc.setTextColor(0, 0, 0);
+      doc.setDrawColor(180);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
     }
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(20);
+    doc.setTextColor(...invoiceRgb);
     doc.text(store?.name || 'GESTIPRO', margin, y);
+    doc.setTextColor(0, 0, 0);
     y += 9;
 
     doc.setFont('helvetica', 'normal');
@@ -427,8 +441,9 @@ export default function Invoices({ user, store }) {
       y += 18;
     }
 
-    doc.setDrawColor(180);
+    doc.setDrawColor(...invoiceRgb);
     doc.line(margin, y, right, y);
+    doc.setDrawColor(180);
     y += 12;
 
     doc.setFont('helvetica', 'bold');
