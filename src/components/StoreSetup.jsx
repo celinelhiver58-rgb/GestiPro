@@ -25,6 +25,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
   const [invoiceColor, setInvoiceColor] = useState(initialStore?.invoice_color || '#0B8F55');
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(initialStore?.logo_url || '');
+  const [removeLogo, setRemoveLogo] = useState(false);
 
   const update = (key, value) =>
     setForm(current => ({ ...current, [key]: value }));
@@ -48,6 +49,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
     }
 
     setError('');
+    setRemoveLogo(false);
     setLogoFile(selected);
     setLogoPreview(URL.createObjectURL(selected));
   }
@@ -85,7 +87,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
         throw new Error('Votre session a expiré. Reconnectez-vous.');
       }
 
-      let logoUrl = initialStore?.logo_url || null;
+      let logoUrl = removeLogo ? null : (initialStore?.logo_url || null);
 
       if (logoFile) {
         const extension = {
@@ -287,11 +289,24 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
             />
             <small>PNG, JPEG ou WEBP — 2 Mo maximum.</small>
             {logoPreview && (
-              <img
-                src={logoPreview}
-                alt="Aperçu du logo de la boutique"
-                style={{ maxWidth: '140px', maxHeight: '100px', objectFit: 'contain', marginTop: '10px' }}
-              />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '10px' }}>
+                <img
+                  src={logoPreview}
+                  alt="Aperçu du logo de la boutique"
+                  style={{ maxWidth: '140px', maxHeight: '100px', objectFit: 'contain' }}
+                />
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setLogoFile(null);
+                    setLogoPreview('');
+                    setRemoveLogo(true);
+                  }}
+                >
+                  Supprimer le logo
+                </button>
+              </div>
             )}
           </div>
 
