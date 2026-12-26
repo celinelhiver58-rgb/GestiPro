@@ -4,6 +4,7 @@ import {
   Wallet, CreditCard, AlertTriangle
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { jsPDF } from 'jspdf';
 
 const emptyClient = {
   full_name: '',
@@ -16,7 +17,7 @@ const emptyClient = {
 const money = value =>
   new Intl.NumberFormat('fr-FR').format(Number(value || 0)) + ' FCFA';
 
-export default function Clients({ user }) {
+export default function Clients({ user, store }) {
   const [clients, setClients] = useState([]);
   const [debts, setDebts] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -227,6 +228,102 @@ export default function Clients({ user }) {
     }
   }
 
+
+  async function downloadPaymentReceipt(payment, debt, client) {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 18;
+    const green = /^#[0-9A-Fa-f]{6}$/.test(store?.invoice_color || '')
+      ? store.invoice_color
+      : '#087d73';
+    const rgb = [
+      parseInt(green.slice(1, 3), 16),
+      parseInt(green.slice(3, 5), 16),
+      parseInt(green.slice(5, 7), 16)
+    ];
+
+    if (store?.logo_url) {
+      try {
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.src = store.logo_url;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        const imageData = canvas.toDataURL('image/png');
+        doc.addImage(imageData, 'PNG', pageWidth - 48, 12, 30, 30);
+      } catch (error) {
+        console.warn('Logo non disponible sur le reçu :', error);
+      }
+    }
+
+    const date = payment.paid_at
+      ? new Date(payment.paid_at).toLocaleDateString('fr-FR')
+      : new Date().toLocaleDateString('fr-FR');
+
+    const paymentDate = new Date(payment.paid_at || 0).getTime();
+    const paidAfter = payments
+      .filter(item =>
+        item.debt_id === debt.id &&
+        new Date(item.paid_at || 0).getTime() > paymentDate
+      )
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const remainingAfterPayment = Math.max(
+      0,
+      remaining(debt) + paidAfter
+    );
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.setTextColor(...rgb);
+    doc.text(store?.name || 'Ma boutique', margin, 25);
+
+    doc.setFontSize(16);
+    doc.setTextColor(35, 53, 68);
+    doc.text('REÇU DE PAIEMENT', margin, 55);
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Date : ' + date, margin, 70);
+    doc.text('Référence : ' + String(payment.id).slice(0, 18), margin, 78);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Client', margin, 96);
+    doc.setFont('helvetica', 'normal');
+    doc.text(String(client.full_name || ''), margin, 104);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Objet de la dette', margin, 120);
+    doc.setFont('helvetica', 'normal');
+    doc.text(String(debt.description || ''), margin, 128);
+
+    doc.setDrawColor(...rgb);
+    doc.line(margin, 140, pageWidth - margin, 140);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Montant reçu', margin, 155);
+    doc.setTextColor(...rgb);
+    doc.setFontSize(15);
+    doc.text(money(payment.amount), pageWidth - margin, 155, { align: 'right' });
+
+    doc.setFontSize(10);
+    doc.setTextColor(35, 53, 68);
+    doc.text('Dette initiale : ' + money(debt.amount_due), margin, 172);
+    doc.text('Reste à payer après paiement : ' + money(remainingAfterPayment), margin, 182);
+
+    if (payment.note) {
+      doc.text('Note : ' + String(payment.note).slice(0, 100), margin, 198);
+    }
+
+    doc.setFont('helvetica', 'italic');
+    doc.setTextColor(120, 135, 145);
+    doc.text('Merci pour votre confiance !', pageWidth / 2, 225, { align: 'center' });
+
+    doc.save('recu-paiement-' + String(payment.id).slice(0, 8) + '.pdf');
+  }
+
   const filtered = clients.filter(client =>
     `${client.full_name} ${client.phone || ''} ${client.email || ''}`
       .toLowerCase()
@@ -355,14 +452,23 @@ export default function Clients({ user }) {
                               <div className="debt-payment-history">
                                 <b>Paiements enregistrés</b>
                                 {debtPayments.map(payment => (
-                                  <small key={payment.id}>
-                                    {money(payment.amount)}
-                                    {' — '}
-                                    {payment.paid_at
-                                      ? new Date(payment.paid_at).toLocaleDateString('fr-FR')
-                                      : 'Date non disponible'}
-                                    {payment.note ? ` — ${payment.note}` : ''}
-                                  </small>
+                                  <div className="payment-entry" key={payment.id}>
+                                    <small>
+                                      {money(payment.amount)}
+                                      {' — '}
+                                      {payment.paid_at
+                                        ? new Date(payment.paid_at).toLocaleDateString('fr-FR')
+                                        : 'Date non disponible'}
+                                      {payment.note ? ` — ${payment.note}` : ''}
+                                    </small>
+                                    <button
+                                      type="button"
+                                      className="payment-receipt-button"
+                                      onClick={() => downloadPaymentReceipt(payment, debt, client)}
+                                    >
+                                      Télécharger le reçu PDF
+                                    </button>
+                                  </div>
                                 ))}
                               </div>
                             )}

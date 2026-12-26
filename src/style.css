@@ -1327,3 +1327,25 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+
+/* Bouton de téléchargement des reçus de paiement */
+.payment-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  border-top: 1px solid #e5ecef;
+}
+
+.payment-receipt-button {
+  padding: 8px 12px;
+  border: 1px solid #cfe4df;
+  border-radius: 8px;
+  background: white;
+  color: #087d73;
+  font-size: 13px;
+  cursor: pointer;
+}
