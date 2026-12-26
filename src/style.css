@@ -1297,3 +1297,33 @@
   }
 }
 
+
+/* Historique détaillé des paiements clients */
+.debt-payment-history {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e3ecef;
+  border-radius: 10px;
+  background: #f7fafb;
+}
+
+.debt-payment-history > b {
+  display: block;
+  margin-bottom: 3px;
+  color: #087d73;
+  font-size: 14px;
+}
+
+.debt-payment-history > small {
+  display: block;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid #e5ecef;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
