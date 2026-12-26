@@ -390,6 +390,39 @@ export default function Invoices({ user, store }) {
       }
     }
 
+
+    if (y > pageHeight - 65) {
+      doc.addPage();
+      y = 25;
+    } else {
+      y += 18;
+    }
+
+    doc.setDrawColor(180);
+    doc.line(margin, y, right, y);
+    y += 12;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('Merci pour votre confiance !', pageWidth / 2, y, {
+      align: 'center'
+    });
+
+    y += 20;
+    const boxWidth = 78;
+    const boxHeight = 25;
+    const leftBox = margin;
+    const rightBox = pageWidth - margin - boxWidth;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Signature du client', leftBox, y);
+    doc.text('Cachet de la boutique', rightBox, y);
+
+    y += 4;
+    doc.rect(leftBox, y, boxWidth, boxHeight);
+    doc.rect(rightBox, y, boxWidth, boxHeight);
+
     doc.save(invoice.invoice_number + '.pdf');
   }
   return (
