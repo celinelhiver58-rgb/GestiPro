@@ -285,13 +285,24 @@ export default function Invoices({ user, store }) {
 
         const logoData = canvas.toDataURL('image/png');
 
+        const maxLogoWidth = 26;
+        const maxLogoHeight = 26;
+        const scale = Math.min(
+          maxLogoWidth / logoImage.naturalWidth,
+          maxLogoHeight / logoImage.naturalHeight
+        );
+        const logoWidth = logoImage.naturalWidth * scale;
+        const logoHeight = logoImage.naturalHeight * scale;
+        const logoX = pageWidth - margin - maxLogoWidth + (maxLogoWidth - logoWidth) / 2;
+        const logoY = 12 + (maxLogoHeight - logoHeight) / 2;
+
         doc.addImage(
           logoData,
           'PNG',
-          pageWidth - margin - 26,
-          12,
-          26,
-          26
+          logoX,
+          logoY,
+          logoWidth,
+          logoHeight
         );
       } catch (logoError) {
         console.warn('Logo non disponible sur la facture :', logoError);
