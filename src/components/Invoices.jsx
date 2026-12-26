@@ -252,7 +252,7 @@ export default function Invoices({ user, store }) {
     setSelected({ ...invoice, items: data || [] });
   }
 
-  function downloadInvoice(invoice) {
+  async function downloadInvoice(invoice) {
     const client = clients.find(c => c.id === invoice.client_id);
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -260,6 +260,35 @@ export default function Invoices({ user, store }) {
     const margin = 14;
     const right = pageWidth - margin;
     let y = 20;
+
+    if (store?.logo_url) {
+      try {
+        const logoImage = new Image();
+        logoImage.crossOrigin = 'anonymous';
+        logoImage.src = store.logo_url;
+        await logoImage.decode();
+
+        const canvas = document.createElement('canvas');
+        canvas.width = logoImage.naturalWidth;
+        canvas.height = logoImage.naturalHeight;
+
+        const context = canvas.getContext('2d');
+        context.drawImage(logoImage, 0, 0);
+
+        const logoData = canvas.toDataURL('image/png');
+
+        doc.addImage(
+          logoData,
+          'PNG',
+          pageWidth - margin - 26,
+          12,
+          26,
+          26
+        );
+      } catch (logoError) {
+        console.warn('Logo non disponible sur la facture :', logoError);
+      }
+    }
 
     const pdfAmount = value =>
       Math.round(Number(value || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

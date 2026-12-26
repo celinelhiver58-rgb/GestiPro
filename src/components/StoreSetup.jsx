@@ -22,9 +22,34 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState(initialStore?.logo_url || '');
 
   const update = (key, value) =>
     setForm(current => ({ ...current, [key]: value }));
+
+  function chooseLogo(e) {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+
+    if (!allowed.includes(selected.type)) {
+      setError('Choisissez une image PNG, JPEG ou WEBP.');
+      e.target.value = '';
+      return;
+    }
+
+    if (selected.size > 2 * 1024 * 1024) {
+      setError('Le logo ne doit pas dépasser 2 Mo.');
+      e.target.value = '';
+      return;
+    }
+
+    setError('');
+    setLogoFile(selected);
+    setLogoPreview(URL.createObjectURL(selected));
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -59,6 +84,34 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
         throw new Error('Votre session a expiré. Reconnectez-vous.');
       }
 
+      let logoUrl = initialStore?.logo_url || null;
+
+      if (logoFile) {
+        const extension = {
+          'image/png': 'png',
+          'image/jpeg': 'jpg',
+          'image/webp': 'webp',
+        }[logoFile.type];
+
+        const logoPath = user.id + '/' + Date.now() + '.' + extension;
+
+        const { error: uploadError } = await supabase.storage
+          .from('store-logos')
+          .upload(logoPath, logoFile, {
+            contentType: logoFile.type,
+            cacheControl: '3600',
+            upsert: false,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = supabase.storage
+          .from('store-logos')
+          .getPublicUrl(logoPath);
+
+        logoUrl = publicData.publicUrl;
+      }
+
       const storeData = {
         owner_id: user.id,
         name: form.name.trim(),
@@ -66,6 +119,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
         phone: form.phone.trim(),
         city: form.city.trim(),
         description: form.description.trim(),
+        logo_url: logoUrl,
         updated_at: new Date().toISOString(),
       };
 
@@ -206,6 +260,23 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
               placeholder="Ex. : Abidjan"
             />
           </label>
+
+          <div className="store-setup-field">
+            <span>Logo de la boutique</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={chooseLogo}
+            />
+            <small>PNG, JPEG ou WEBP — 2 Mo maximum.</small>
+            {logoPreview && (
+              <img
+                src={logoPreview}
+                alt="Aperçu du logo de la boutique"
+                style={{ maxWidth: '140px', maxHeight: '100px', objectFit: 'contain', marginTop: '10px' }}
+              />
+            )}
+          </div>
 
           <label className="store-setup-field">
             <span><FileText size={16} /> Présentation de la boutique</span>
