@@ -221,40 +221,107 @@ function Dashboard({ user, onLogout }) {
     loadSales();
     return () => { active = false; };
   }, [user?.id]);
-  const [modal, setModal] = useState(false); const [client, setClient] = useState(''); const [amount, setAmount] = useState('');
+  const [modal, setModal] = useState(false);
+  const [client, setClient] = useState('');
+  const [products, setProducts] = useState([]);
+  const [selectedProductId, setSelectedProductId] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const [productsLoading, setProductsLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadSaleProducts() {
+      if (!modal || !supabase || !user?.id) return;
+
+      setProductsLoading(true);
+      const { data, error } = await supabase
+        .from('products')
+        .select('id, name, quantity, selling_price')
+        .eq('owner_id', user.id)
+        .order('name');
+
+      if (!active) return;
+
+      if (error) {
+        setSalesError(error.message || 'Impossible de charger les produits.');
+      } else {
+        const available = (data || []).filter(p => Number(p.quantity) > 0);
+        setProducts(available);
+        setSelectedProductId(current =>
+          available.some(p => p.id === current) ? current : (available[0]?.id || '')
+        );
+      }
+
+      setProductsLoading(false);
+    }
+
+    loadSaleProducts();
+    return () => { active = false; };
+  }, [modal, user?.id]);
+
+  const selectedProduct = products.find(p => p.id === selectedProductId);
+  const numericQuantity = Number(quantity);
+  const calculatedAmount = selectedProduct
+    ? Number(selectedProduct.selling_price) * numericQuantity
+    : 0;
   const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Marchand';
   async function save(e) {
     e.preventDefault();
     setSalesError('');
-    const numericAmount = Number(amount);
 
-    if (!client.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setSalesError('Vérifiez le nom du client et le montant.');
+    if (!client.trim() || !selectedProductId ||
+        !Number.isInteger(numericQuantity) || numericQuantity <= 0) {
+      setSalesError('Vérifiez le client, le produit et la quantité.');
+      return;
+    }
+
+    if (!selectedProduct || Number(selectedProduct.quantity) < numericQuantity) {
+      setSalesError('Stock insuffisant pour cette quantité.');
       return;
     }
 
     try {
-      const { data, error } = await supabase.from('sales').insert({
-        owner_id: user.id,
-        sale_number: 'V-' + Date.now(),
-        client_name: client.trim(),
-        amount: numericAmount,
-        status: 'Payée',
-      }).select().single();
+      const { data, error } = await supabase.rpc('create_sale_with_stock', {
+        p_client_name: client.trim(),
+        p_product_id: selectedProductId,
+        p_quantity: numericQuantity,
+      });
 
       if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.message || 'La vente n’a pas pu être enregistrée.');
+      }
 
-      setSales(current => [{
-        id: data.sale_number,
-        client: data.client_name,
-        amount: Number(data.amount),
-        date: new Date(data.created_at).toLocaleString('fr-FR'),
-        status: data.status,
-      }, ...current]);
+      const { data: salesData, error: salesErrorResult } = await supabase
+        .from('sales')
+        .select('*')
+        .eq('owner_id', user.id)
+        .order('created_at', { ascending: false });
 
+      if (salesErrorResult) throw salesErrorResult;
+
+      setSales((salesData || []).map(row => ({
+        id: row.sale_number,
+        client: row.client_name,
+        amount: Number(row.amount),
+        date: new Date(row.created_at).toLocaleString('fr-FR'),
+        status: row.status,
+      })));
+
+      const { data: refreshedProducts, error: productsError } = await supabase
+        .from('products')
+        .select('id, name, quantity, selling_price')
+        .eq('owner_id', user.id)
+        .order('name');
+
+      if (productsError) throw productsError;
+
+      setProducts((refreshedProducts || []).filter(p => Number(p.quantity) > 0));
       setModal(false);
       setClient('');
-      setAmount('');
+      setQuantity('1');
+      setSelectedProductId('');
     } catch (err) {
       console.error(err);
       setSalesError(err.message || 'Impossible d’enregistrer la vente.');
@@ -264,7 +331,7 @@ function Dashboard({ user, onLogout }) {
     <main><header><span>Espace marchand　/　<strong>{tab}</strong></span><div><Search size={18}/><Bell size={18}/><span className="header-avatar">{name.charAt(0).toUpperCase()}</span></div></header><section><div className="welcome"><div><small>VOTRE ACTIVITÉ EN UN COUP D’ŒIL</small><h1>Bonjour, {name.split(' ')[0]} ! 👋</h1><p>Voici ce qui se passe dans votre espace aujourd’hui.</p></div><button className="primary" onClick={() => setModal(true)}><Plus size={17}/> Nouvelle vente</button></div>
       {tab === 'Ma boutique' ? <StoreSetup initialStore={storeInfo} onComplete={setStoreInfo} onBack={() => setTab('Vue d’ensemble')}/> : tab === 'Produits & stock' ? <Products user={user}/> : tab === 'Clients' ? <Clients user={user} store={storeInfo}/> : tab === 'Dépenses' ? <Expenses user={user}/> : tab === 'Factures' ? <Invoices user={user} store={storeInfo}/> : tab === 'Vue d’ensemble' || tab === 'Ventes' ? <><div className="demo-banner">Vos ventes sont enregistrées dans votre espace GestiPro.</div><div className="cards"><article><small>Chiffre d’affaires</small><h2>{fmt(sales.reduce((s, x) => s + x.amount, 0))}</h2><em>↗ Aperçu de l’activité</em></article><article><small>Dépenses</small><h2>{fmt(totalDashboardExpenses)}</h2><em>{dashboardExpensesError ? "Erreur de chargement" : "Dépenses enregistrées"}</em></article><article><small>Bénéfice estimé</small><h2>{fmt(estimatedProfit)}</h2><em>Activité positive</em></article><article><small>Ventes enregistrées</small><h2>{sales.length}</h2><em>Transactions</em></article></div><div className="panel"><h3>Dernières ventes</h3><p>Les transactions récentes de votre boutique</p>{salesLoading && <p>Chargement des ventes…</p>}{salesError && <p role="alert">{salesError}</p>}{!salesLoading && sales.length === 0 && <p>Aucune vente enregistrée pour le moment.</p>}<div className="table"><div className="row heading"><span>N° VENTE</span><span>CLIENT</span><span>DATE</span><span>MONTANT</span><span>STATUT</span></div>{sales.map(s => <div className="row" key={s.id}><b>{s.id}</b><span>{s.client}</span><span>{s.date}</span><strong>{fmt(s.amount)}</strong><label>{s.status}</label></div>)}</div></div></> : <div className="panel empty"><h3>{tab}</h3><p>Cette rubrique sera développée dans les prochaines étapes.</p><button onClick={() => setTab('Vue d’ensemble')}>Retour au tableau de bord</button></div>}
       <p className="foot">© GestiPro · Simplement gérer. Mieux développer.</p></section></main>
-    {modal && <div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2>{salesError && <p role="alert">{salesError}</p>}<label>Nom du client<input required value={client} onChange={e => setClient(e.target.value)}/></label><label>Montant en FCFA<input type="number" required min="1" value={amount} onChange={e => setAmount(e.target.value)}/></label><div className="actions"><button type="button" onClick={() => setModal(false)}>Annuler</button><button className="primary">Enregistrer</button></div></form></div>}
+    {modal && <div className="shade"><form onSubmit={save}><h2>Nouvelle vente</h2>{salesError && <p role="alert">{salesError}</p>}<label>Nom du client<input required value={client} onChange={e => setClient(e.target.value)} placeholder="Nom du client"/></label><label>Produit<select required value={selectedProductId} onChange={e => setSelectedProductId(e.target.value)} disabled={productsLoading || products.length === 0}><option value="">Sélectionner un produit</option>{products.map(product => <option key={product.id} value={product.id}>{product.name} — Stock : {product.quantity}</option>)}</select></label><label>Quantité<input type="number" required min="1" step="1" max={selectedProduct?.quantity || 1} value={quantity} onChange={e => setQuantity(e.target.value)}/></label><label>Montant calculé<input type="text" readOnly value={selectedProduct && Number.isInteger(numericQuantity) && numericQuantity > 0 ? fmt(calculatedAmount) : '0 FCFA'}/></label>{productsLoading && <p>Chargement des produits…</p>}{!productsLoading && products.length === 0 && <p>Aucun produit disponible en stock. Ajoutez d’abord un produit.</p>}<div className="actions"><button type="button" onClick={() => setModal(false)}>Annuler</button><button className="primary" disabled={productsLoading || products.length === 0}>Enregistrer</button></div></form></div>}
   </div>;
 }
 
