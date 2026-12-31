@@ -4,3 +4,15 @@ dist/
 .env.local
 .env.*.local
 .DS_Store
+
+# Sauvegardes locales
+*.backup
+*.backup-*
+*.before-*
+.env.backup*
+GestiPro_BACKUP.zip
+GestiPro_MVP.zip
+
+# Fichiers temporaires locaux
+gestipro@*
+vite

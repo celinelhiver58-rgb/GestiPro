@@ -151,6 +151,7 @@ function Dashboard({ user, onLogout }) {
     };
   }, [user?.id]);
   const [sales, setSales] = useState([]);
+  const [totalCostOfGoodsSold, setTotalCostOfGoodsSold] = useState(0);
   const [salesError, setSalesError] = useState('');
   const [salesLoading, setSalesLoading] = useState(true);
   const [dashboardExpenses, setDashboardExpenses] = useState([]);
@@ -191,7 +192,7 @@ function Dashboard({ user, onLogout }) {
     (sum, item) => sum + Number(item.amount || 0),
     0
   );
-  const estimatedProfit = totalSales - totalDashboardExpenses;
+  const estimatedProfit = totalSales - totalCostOfGoodsSold - totalDashboardExpenses;
 
   useEffect(() => {
     let active = true;
@@ -204,6 +205,14 @@ function Dashboard({ user, onLogout }) {
         .select('*').eq('owner_id', user.id)
         .order('created_at', { ascending: false });
 
+        const { data: items, error: itemsError } = await supabase.from("sale_items").select("quantity, unit_cost").eq("owner_id", user.id);
+        if (itemsError) {
+          console.error("Erreur chargement coût des ventes :", itemsError);
+          if (active) setSalesError(itemsError.message || "Impossible de charger le coût des ventes.");
+        } else if (active) {
+          const totalCost = (items || []).reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unit_cost || 0), 0);
+          setTotalCostOfGoodsSold(totalCost);
+        }
       if (error) {
         console.error(error);
         if (active) setSalesError(error.message || 'Impossible de charger les ventes.');
