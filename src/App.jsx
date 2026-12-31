@@ -318,6 +318,19 @@ function Dashboard({ user, onLogout }) {
         status: row.status,
       })));
 
+      const { data: costItems, error: costItemsError } = await supabase
+        .from('sale_items')
+        .select('quantity, unit_cost')
+        .eq('owner_id', user.id);
+
+      if (costItemsError) throw costItemsError;
+
+      const refreshedTotalCost = (costItems || []).reduce(
+        (sum, item) => sum + Number(item.quantity || 0) * Number(item.unit_cost || 0),
+        0
+      );
+      setTotalCostOfGoodsSold(refreshedTotalCost);
+
       const { data: refreshedProducts, error: productsError } = await supabase
         .from('products')
         .select('id, name, quantity, selling_price')
