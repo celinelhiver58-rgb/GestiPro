@@ -333,6 +333,13 @@ export default function Clients({ user, store }) {
   const totalDue = debts.reduce(
     (sum, debt) => sum + remaining(debt), 0
   );
+  const totalInitialDebt = debts.reduce(
+    (sum, debt) => sum + Number(debt.amount_due || 0), 0
+  );
+  const totalCollected = payments.reduce(
+    (sum, payment) => sum + Number(payment.amount || 0), 0
+  );
+
 
   const clientsWithDebt = clients.filter(client =>
     debts.some(debt =>
@@ -368,6 +375,17 @@ export default function Clients({ user, store }) {
           <span>Clients avec dette</span>
           <strong>{clientsWithDebt}</strong>
         </article>
+        <article>
+          <Wallet size={22} />
+          <span>Total des dettes</span>
+          <strong>{money(totalInitialDebt)}</strong>
+        </article>
+        <article>
+          <CreditCard size={22} />
+          <span>Total encaissé</span>
+          <strong>{money(totalCollected)}</strong>
+        </article>
+
       </div>
 
       <div className="clients-search">
