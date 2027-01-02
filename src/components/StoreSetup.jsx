@@ -196,7 +196,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
             <Store size={26} />
           </div>
           <span className="store-setup-kicker">VOTRE ESPACE MARCHAND</span>
-          <h1>Créons votre<br /><em>boutique.</em></h1>
+          <h1>{initialStore ? 'Modifions votre' : 'Créons votre'}<br /><em>boutique.</em></h1>
           <p>
             Présentez votre activité aux clients et préparez votre vitrine
             sur GestiPro.
@@ -338,7 +338,7 @@ export default function StoreSetup({ onComplete, onBack, initialStore }) {
               {busy ? (
                 <> <LoaderCircle className="spin" size={18} /> Enregistrement… </>
               ) : (
-                <>Créer ma boutique <ArrowRight size={18} /></>
+                <>{initialStore ? 'Enregistrer les modifications' : 'Créer ma boutique'} <ArrowRight size={18} /></>
               )}
             </button>
           </div>
